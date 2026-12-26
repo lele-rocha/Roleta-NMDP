@@ -2011,6 +2011,12 @@ select {
   box-shadow: inset -4px 0 8px rgba(0,0,0,0.15);
 }
 
+.tier-label > span {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
 .tier-items {
   flex: 1;
   min-height: 80px;

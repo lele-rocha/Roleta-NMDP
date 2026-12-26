@@ -465,6 +465,31 @@
 
   // --- Rendering UI elements ---
 
+  // Encolhe o nome da linha quando uma palavra não cabe (a largura de emojis/fontes muda de PC para PC),
+  // para não cortar a palavra no meio. Se nem no tamanho mínimo couber, volta ao normal e deixa quebrar.
+  function fitTierLabel(span) {
+    let lastWidth = 0;
+    new ResizeObserver(() => {
+      const width = span.parentElement ? span.parentElement.clientWidth : 0;
+      if (!width || width === lastWidth) return;
+      lastWidth = width;
+      span.style.fontSize = "";
+      span.style.overflowWrap = "normal";
+      span.style.wordBreak = "normal";
+      let size = parseFloat(getComputedStyle(span).fontSize);
+      const min = size * 0.65;
+      while (span.scrollWidth > span.clientWidth && size > min) {
+        size -= 0.5;
+        span.style.fontSize = size + "px";
+      }
+      if (span.scrollWidth > span.clientWidth) {
+        span.style.fontSize = "";
+        span.style.overflowWrap = "";
+        span.style.wordBreak = "";
+      }
+    }).observe(span.parentElement);
+  }
+
   function renderBoard() {
     boardContainer.innerHTML = "";
     tiersData.forEach((tier, index) => {
@@ -533,7 +558,14 @@
     // Label
     const label = document.createElement("div");
     label.className = "tier-label";
-    label.textContent = tier.name;
+    const labelText = document.createElement("span");
+    // <wbr> entre emojis e letras deixa a linha quebrar ali (não muda o texto salvo)
+    tier.name.split(/((?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\uFE0F|\u200D)+)/u).filter(Boolean).forEach((part, i) => {
+      if (i > 0) labelText.appendChild(document.createElement("wbr"));
+      labelText.appendChild(document.createTextNode(part));
+    });
+    label.appendChild(labelText);
+    fitTierLabel(labelText);
     label.style.backgroundColor = tier.color;
     label.dataset.color = tier.color;
 
