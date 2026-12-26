@@ -5073,6 +5073,9 @@ CREATE POLICY "Allow delete" ON public.tier_lists FOR DELETE USING (true);</pre>
         el.style.pointerEvents = copying ? "none" : "";
       }
     });
+    // As imagens já vêm da tier copiada, então a opção de pré-importar some
+    const importGroup = document.getElementById("setup-import-group");
+    if (importGroup) importGroup.style.display = copying ? "none" : "";
     if (setupImportCheckbox) {
       setupImportCheckbox.disabled = copying;
       if (copying) {
