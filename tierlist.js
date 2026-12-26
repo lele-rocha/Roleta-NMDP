@@ -2993,9 +2993,17 @@
     bankContainer.classList.remove("drag-over");
   });
 
+  // Arrastar uma imagem da própria página também preenche dataTransfer.files no navegador.
+  // Marcamos esses arrastos para não tratar "voltar pro banco" como upload de arquivo novo.
+  const INTERNAL_DRAG_TYPE = "application/x-roleta-interno";
+  document.addEventListener("dragstart", (e) => {
+    if (e.dataTransfer) e.dataTransfer.setData(INTERNAL_DRAG_TYPE, "1");
+  }, true);
+
   bankContainer.addEventListener("drop", (e) => {
     e.preventDefault();
     bankContainer.classList.remove("drag-over");
+    if (e.dataTransfer.types.includes(INTERNAL_DRAG_TYPE)) return;
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       handleFilesUpload(Array.from(e.dataTransfer.files));
     }
